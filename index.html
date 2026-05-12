@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengumuman Kelulusan UPT SD Negeri Ngino 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .status-lulus {
+            color: #059669;
+            background-color: #ecfdf5;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            display: inline-block;
+            font-weight: bold;
+            border: 2px solid #10b981;
+        }
+        .ai-message-box {
+            background: linear-gradient(to right, #eff6ff, #ffffff);
+            border-left: 4px solid #3b82f6;
+        }
+        /* Loading spinner */
+        .spinner {
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border-left-color: #3b82f6;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8 animate__animated animate__fadeInDown">
+            <div class="bg-blue-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path d="M12 14l9-5-9-5-9 5 9 5z" />
+                  <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                </svg>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 uppercase">Pengumuman Kelulusan</h1>
+            <h2 class="text-lg text-blue-700 font-semibold">UPT SD Negeri Ngino 2</h2>
+            <p class="text-gray-500 text-sm">Kec. Semanding, Kab. Tuban</p>
+        </div>
+
+        <!-- Search Box -->
+        <div class="glass-card p-6 md:p-8 mb-6 animate__animated animate__fadeIn">
+            <label for="searchInput" class="block text-sm font-medium text-gray-700 mb-2">Cari berdasarkan Nama atau NISN:</label>
+            <div class="flex flex-col md:flex-row gap-3">
+                <input type="text" id="searchInput" 
+                    placeholder="Masukkan Nama atau NISN siswa..." 
+                    class="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                <button onclick="searchStudent()" 
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold transition-all shadow-md active:scale-95">
+                    Cek Hasil
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Container -->
+        <div id="resultArea" class="hidden animate__animated animate__fadeInUp">
+            <div class="glass-card p-6 md:p-8 border-t-4 border-blue-500">
+                <div id="studentDetails">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2 text-center">BIODATA KELULUSAN</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between border-b border-gray-100 pb-2">
+                            <span class="text-gray-500">Nama Siswa</span>
+                            <span id="resNama" class="font-bold text-right text-gray-800 uppercase"></span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-100 pb-2">
+                            <span class="text-gray-500">NIS / NISN</span>
+                            <span id="resID" class="font-semibold text-gray-700"></span>
+                        </div>
+                        <div class="text-center pt-4">
+                            <p class="text-sm text-gray-500 mb-2">Dinyatakan:</p>
+                            <div id="resStatus" class="status-lulus animate__animated animate__pulse animate__infinite"></div>
+                        </div>
+                    </div>
+
+                    <!-- Gemini AI Feature: Motivation Message -->
+                    <div class="mt-8 pt-6 border-t border-dashed border-gray-200">
+                        <div id="aiSection" class="text-center">
+                            <button id="btnAiMessage" onclick="generateAiMotivation()" class="inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-2 rounded-lg text-sm font-medium hover:opacity-90 transition-all shadow-md">
+                                ✨ Dapatkan Pesan Motivasi Khusus
+                            </button>
+                            <div id="aiLoader" class="hidden mt-4">
+                                <div class="spinner"></div>
+                                <span class="ml-2 text-sm text-gray-500 italic">Gemini sedang menulis pesan untukmu...</span>
+                            </div>
+                            <div id="aiResponse" class="hidden mt-4 p-4 ai-message-box rounded-xl text-left italic text-gray-700 text-sm animate__animated animate__fadeIn">
+                                <!-- AI Text here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI Feature: FAQ/Chatbot -->
+            <div class="mt-6 glass-card p-6 border-t-4 border-purple-400">
+                <h4 class="font-bold text-gray-800 flex items-center gap-2 mb-3">
+                    ✨ Tanya Guru Virtual (AI)
+                </h4>
+                <div class="flex gap-2">
+                    <input type="text" id="aiQuery" placeholder="Tanya soal pendaftaran SMP atau ijazah..." class="flex-1 text-sm px-3 py-2 border rounded-lg outline-none focus:ring-1 focus:ring-purple-400">
+                    <button onclick="askAiQuestion()" class="bg-purple-500 text-white p-2 rounded-lg hover:bg-purple-600 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                        </svg>
+                    </button>
+                </div>
+                <div id="queryLoader" class="hidden mt-3 text-center">
+                    <div class="spinner"></div>
+                </div>
+                <div id="queryResponse" class="hidden mt-3 p-3 bg-purple-50 rounded-lg text-xs text-gray-700 leading-relaxed"></div>
+            </div>
+
+            <button onclick="resetSearch()" class="mt-6 w-full text-blue-600 font-semibold hover:underline">Cari Siswa Lain</button>
+        </div>
+
+        <!-- Error Container -->
+        <div id="errorArea" class="hidden glass-card p-6 text-center text-red-600 animate__animated animate__shakeX">
+            Data tidak ditemukan. Pastikan Nama atau NISN yang dimasukkan benar.
+        </div>
+        
+        <footer class="mt-12 text-center text-gray-400 text-xs pb-8">
+            &copy; 2024 UPT SD Negeri Ngino 2 Tuban | Didukung oleh Gemini AI ✨
+        </footer>
+    </div>
+
+    <script>
+        const apiKey = ""; // Diset oleh lingkungan saat runtime
+        const studentData = [
+            {nama: "AHMAD FARIANSYAH", nis: "1279", lp: "L", nisn: "3137161139", status: "LULUS"},
+            {nama: "ANGELLITA OKTA VIERA", nis: "1280", lp: "P", nisn: "0133209359", status: "LULUS"},
+            {nama: "CITRA RAHMA DEWI", nis: "1281", lp: "P", nisn: "0133162674", status: "LULUS"},
+            {nama: "DEVITA AYU PUTRI KARTINI", nis: "1282", lp: "P", nisn: "0149619481", status: "LULUS"},
+            {nama: "DEWI AYU WULANDARI", nis: "1284", lp: "P", nisn: "0137910829", status: "LULUS"},
+            {nama: "DJIO PRADITYA NUGRAHA", nis: "1283", lp: "L", nisn: "0132667339", status: "LULUS"},
+            {nama: "FEBIYANTI", nis: "1285", lp: "P", nisn: "3135140508", status: "LULUS"},
+            {nama: "KENZO APRILIO", nis: "1287", lp: "L", nisn: "0137801574", status: "LULUS"},
+            {nama: "MUHAMMAT CANDRA ANDIKATAMA AL - FARUQ", nis: "1288", lp: "L", nisn: "0135584571", status: "LULUS"},
+            {nama: "NAUFAL EVAN RAFA RASHEESA", nis: "1289", lp: "L", nisn: "0135429025", status: "LULUS"},
+            {nama: "PRAMITA ADILA JULIANA PUTRI", nis: "1290", lp: "P", nisn: "0132851030", status: "LULUS"},
+            {nama: "RIFKY ADITYA SYAIFUL ROCHMAN", nis: "1291", lp: "L", nisn: "3137388361", status: "LULUS"},
+            {nama: "SASKIA ANGELITA PUTRI", nis: "1292", lp: "P", nisn: "0145724645", status: "LULUS"},
+            {nama: "JEFRI NUGROHO", nis: "1321", lp: "L", nisn: "0113903202", status: "LULUS"},
+            {nama: "ADELIA PUTRI ANGGREINI", nis: "1332", lp: "P", nisn: "3133743673", status: "LULUS"}
+        ];
+
+        let currentStudent = null;
+
+        function searchStudent() {
+            const input = document.getElementById('searchInput').value.trim().toUpperCase();
+            const resultArea = document.getElementById('resultArea');
+            const errorArea = document.getElementById('errorArea');
+            
+            resetAiElements();
+
+            const student = studentData.find(s => 
+                s.nama === input || s.nis === input || s.nisn === input
+            );
+
+            if (student) {
+                currentStudent = student;
+                document.getElementById('resNama').innerText = student.nama;
+                document.getElementById('resID').innerText = student.nis + " / " + student.nisn;
+                document.getElementById('resStatus').innerText = student.status;
+                
+                resultArea.classList.remove('hidden');
+                errorArea.classList.add('hidden');
+            } else {
+                resultArea.classList.add('hidden');
+                errorArea.classList.remove('hidden');
+            }
+        }
+
+        function resetSearch() {
+            document.getElementById('searchInput').value = "";
+            document.getElementById('resultArea').classList.add('hidden');
+            document.getElementById('errorArea').classList.add('hidden');
+            resetAiElements();
+        }
+
+        function resetAiElements() {
+            document.getElementById('aiResponse').classList.add('hidden');
+            document.getElementById('aiResponse').innerHTML = "";
+            document.getElementById('btnAiMessage').classList.remove('hidden');
+            document.getElementById('queryResponse').classList.add('hidden');
+            document.getElementById('aiQuery').value = "";
+        }
+
+        // --- GEMINI API INTEGRATION ---
+
+        async function callGemini(prompt, systemInstruction = "") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: systemInstruction ? { parts: [{ text: systemInstruction }] } : undefined
+            };
+
+            let retries = 0;
+            const maxRetries = 5;
+            
+            while (retries <= maxRetries) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) throw new Error('API Error');
+                    
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, sistem sedang sibuk.";
+                } catch (error) {
+                    if (retries === maxRetries) throw error;
+                    await new Promise(res => setTimeout(res, Math.pow(2, retries) * 1000));
+                    retries++;
+                }
+            }
+        }
+
+        async function generateAiMotivation() {
+            if (!currentStudent) return;
+            
+            const loader = document.getElementById('aiLoader');
+            const responseDiv = document.getElementById('aiResponse');
+            const btn = document.getElementById('btnAiMessage');
+
+            btn.classList.add('hidden');
+            loader.classList.remove('hidden');
+
+            const prompt = `Berikan ucapan selamat lulus yang sangat menyentuh dan motivasi masa depan untuk siswa bernama ${currentStudent.nama} dari SD Negeri Ngino 2. Gunakan gaya bahasa yang ramah, hangat, dan menginspirasi anak usia SD yang akan masuk SMP.`;
+            const systemPrompt = "Anda adalah seorang guru yang bijaksana dan penyayang di SD Negeri Ngino 2, Tuban. Nama sekolah harus disebutkan. Balas dalam Bahasa Indonesia yang baik dan sopan.";
+
+            try {
+                const result = await callGemini(prompt, systemPrompt);
+                responseDiv.innerHTML = `<strong>Pesan dari Guru Virtual:</strong><br>${result}`;
+                responseDiv.classList.remove('hidden');
+            } catch (err) {
+                responseDiv.innerText = "Gagal memuat pesan. Coba lagi nanti.";
+                responseDiv.classList.remove('hidden');
+                btn.classList.remove('hidden');
+            } finally {
+                loader.classList.add('hidden');
+            }
+        }
+
+        async function askAiQuestion() {
+            const query = document.getElementById('aiQuery').value;
+            const loader = document.getElementById('queryLoader');
+            const responseDiv = document.getElementById('queryResponse');
+
+            if (!query.trim()) return;
+
+            loader.classList.remove('hidden');
+            responseDiv.classList.add('hidden');
+
+            const systemPrompt = "Anda adalah asisten virtual pendidikan untuk UPT SD Negeri Ngino 2, Tuban. Jawablah pertanyaan seputar kelulusan, pendaftaran SMP (PPDB), atau motivasi belajar dengan ringkas dan jelas.";
+
+            try {
+                const result = await callGemini(query, systemPrompt);
+                responseDiv.innerText = result;
+                responseDiv.classList.remove('hidden');
+            } catch (err) {
+                responseDiv.innerText = "Maaf, tidak bisa menjawab saat ini.";
+                responseDiv.classList.remove('hidden');
+            } finally {
+                loader.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('searchInput').addEventListener('keypress', (e) => e.key === 'Enter' && searchStudent());
+    </script>
+</body>
+</html>
